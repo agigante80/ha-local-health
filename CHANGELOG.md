@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.1
+
+### Fixed
+
+- Terraillon scale: a power cut within minutes of the first start on 0.6.0 could make Home Assistant forget that the heart rate sensors had become **Pulse**, and the next start replaced them with new ones. They are now checked at every start. If 0.6.0 already runs fine for you, nothing changes.
+
 ## 0.6.0
 
 Thank you again to [@DariBer](https://github.com/DariBer), who wrote both changes of this version, migration and tests included!
