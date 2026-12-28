@@ -247,11 +247,27 @@ async def _async_move_statistics(
 async def async_move_scale_pulse(hass: HomeAssistant, entry: ConfigEntry, store: Store) -> None:
     """File the heart rate of the Terraillon scale as pulse, as every other device does.
 
-    Runs once. Entity ids stay, so dashboards and history keep working.
+    Runs once, but for the entities. Entity ids stay, so dashboards and history keep working.
     """
+    profile = PROFILES["FI2319LB-C"]
+    scales = [
+        subentry.subentry_id
+        for subentry in entry.get_subentries_of_type(SUBENTRY_DEVICE)
+        if subentry.data[CONF_MODEL] == profile.model_id
+    ]
+    # At every start: Home Assistant saves its entities minutes later, a power cut can undo this.
+    ent_reg = er.async_get(hass)
+    for entity in er.async_entries_for_config_entry(ent_reg, entry.entry_id):
+        if entity.config_subentry_id not in scales or not entity.unique_id.endswith("_heart_rate"):
+            continue
+        unique_id = f"{entity.unique_id.removesuffix('_heart_rate')}_pulse"
+        if ent_reg.async_get_entity_id(entity.domain, DOMAIN, unique_id):
+            ent_reg.async_remove(entity.entity_id)
+        else:
+            ent_reg.async_update_entity(entity.entity_id, new_unique_id=unique_id)
+
     if await hass.async_add_executor_job(store.setting, "scale_pulse_moved"):
         return
-    profile = PROFILES["FI2319LB-C"]
     moved = await hass.async_add_executor_job(
         store.move_device_metric, profile.manufacturer.lower(), "heart_rate", "pulse"
     )
@@ -274,22 +290,9 @@ async def async_move_scale_pulse(hass: HomeAssistant, entry: ConfigEntry, store:
         if hours:
             async_add_external_statistics(hass, _statistic_metadata(new_id, name, statistic), hours)
 
-    ent_reg = er.async_get(hass)
-    for subentry in entry.get_subentries_of_type(SUBENTRY_DEVICE):
-        if subentry.data[CONF_MODEL] != profile.model_id:
-            continue
-        for entity in er.async_entries_for_config_entry(ent_reg, entry.entry_id):
-            if entity.config_subentry_id != subentry.subentry_id or not entity.unique_id.endswith(
-                "_heart_rate"
-            ):
-                continue
-            unique_id = f"{entity.unique_id.removesuffix('_heart_rate')}_pulse"
-            if ent_reg.async_get_entity_id(entity.domain, DOMAIN, unique_id):
-                ent_reg.async_remove(entity.entity_id)
-            else:
-                ent_reg.async_update_entity(entity.entity_id, new_unique_id=unique_id)
+    for subentry_id in scales:
         # The weighings still waiting for a person, and the latest one.
-        state: HAStore[dict[str, Any]] = HAStore(hass, 1, f"{DOMAIN}.device.{subentry.subentry_id}")
+        state: HAStore[dict[str, Any]] = HAStore(hass, 1, f"{DOMAIN}.device.{subentry_id}")
         if kept := await state.async_load():
             for record in (*kept.get("pending", []), kept.get("latest_record") or {}):
                 if "heart_rate" in record:

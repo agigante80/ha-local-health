@@ -161,6 +161,22 @@ async def test_it_runs_once(recorder_mock, hass, store):
     assert store._db.execute("SELECT metric FROM measurements").fetchone()[0] == "heart_rate"
 
 
+async def test_entities_not_saved_before_a_power_cut_are_renamed_again(recorder_mock, hass, store):
+    entry, subentries = add_entry(hass)
+    store.set_setting("scale_pulse_moved", "1")
+    ent_reg = er.async_get(hass)
+    ent_reg.async_get_or_create(
+        "sensor",
+        DOMAIN,
+        f"{SCALE}_heart_rate",
+        suggested_object_id="scale_hr",
+        config_entry=entry,
+        config_subentry_id=subentries[SCALE],
+    )
+    await async_move_scale_pulse(hass, entry, store)
+    assert ent_reg.async_get("sensor.scale_hr").unique_id == f"{SCALE}_pulse"
+
+
 async def test_a_move_cut_short_is_finished_at_the_next_start(recorder_mock, hass, store):
     """The readings were moved, the statistics and entities were not."""
     entry, subentries = add_entry(hass)
