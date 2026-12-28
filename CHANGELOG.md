@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.6.0
+
+Thank you again to [@DariBer](https://github.com/DariBer), who wrote both changes of this version, migration and tests included!
+
+### Before you update
+
+- Only for the Terraillon scale: its `local_health_measurement`, `local_health_attribution` and `local_health_ignored` events now carry `pulse` instead of `heart_rate`. Change the automations that read it.
+- If you pinned **Heart rate** in the panel for the scale, pin **Pulse** instead.
+
+### Added
+
+- **Use pulse from scale**, a new option of the Terraillon scale, on by default. Turned off, the heart rate it measures through the feet is not saved as a reading; weight, impedance and BMI are. By [@DariBer](https://github.com/DariBer) ([#12](https://github.com/cedhuf/ha-local-health/pull/12)).
+
+### Changed
+
+- The heart rate of the Terraillon scale is saved as **Pulse**, like the oximeter's and the blood pressure monitors', so a person's readings share one chart. What the scale already recorded moves by itself at the first start: sensors keep their entity ids and history. Heart rate from watches and other sources is not touched. By [@DariBer](https://github.com/DariBer) ([#11](https://github.com/cedhuf/ha-local-health/pull/11)).
+
 ## 0.5.0
 
 A big thank you to [@DariBer](https://github.com/DariBer), who wrote everything new in this version, with tests and docs, and tries it at home on a scale shared by three people!
