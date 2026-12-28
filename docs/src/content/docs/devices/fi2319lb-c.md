@@ -134,7 +134,7 @@ survive it.
 - The heart rate is kept as **Pulse**, like the oximeter's and the blood pressure monitors'.
 - Heart rate and impedance need bare feet on the electrodes: in socks, the scale sends the
   weight only.
-- **Use heart rate from scale** (on by default): when off, the heart rate is dropped before
+- **Use pulse from scale** (on by default): when off, the heart rate is dropped before
   anything is stored.
 - The screen is left as the scale draws it: the one setting tried (`B6`) is acknowledged
   and ignored.
